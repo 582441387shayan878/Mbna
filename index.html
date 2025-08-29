@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>پنل تبدیل مبنا</title>
+  <style>
+    :root{
+      --bg: #0f172a;        /* slate-900 */
+      --card: #111827;      /* gray-900 */
+      --muted: #94a3b8;     /* slate-400 */
+      --text: #e5e7eb;      /* gray-200 */
+      --primary: #22d3ee;   /* cyan-400 */
+      --ring: #38bdf8;      /* sky-400 */
+      --danger: #f43f5e;    /* rose-500 */
+      --ok: #34d399;        /* emerald-400 */
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,rgba(56,189,248,.15),transparent),radial-gradient(1000px 500px at -20% 120%,rgba(34,211,238,.12),transparent),var(--bg);color:var(--text);font:16px/1.6 IRANSans, Vazirmatn, Segoe UI, Roboto, Tahoma, sans-serif}
+    .wrap{max-width:900px;margin:40px auto;padding:20px}
+    .title{font-size:28px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;gap:10px}
+    .title .tag{font-size:12px;color:#0a0a0a;background:linear-gradient(135deg,#22d3ee,#38bdf8);padding:2px 8px;border-radius:999px}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.02));border:1px solid rgba(148,163,184,.2);border-radius:16px;padding:18px;box-shadow:0 10px 25px rgba(0,0,0,.25)}
+    .grid{display:grid;gap:16px}
+    @media (min-width:800px){.grid{grid-template-columns:repeat(3,1fr)}}
+    .field{display:flex;flex-direction:column;gap:8px}
+    .label{font-size:14px;color:var(--muted)}
+    .input{display:flex;align-items:center;border:1px solid rgba(148,163,184,.25);background:#0b1220;border-radius:12px;overflow:hidden}
+    .input input{flex:1;background:transparent;border:none;outline:none;color:var(--text);padding:12px 12px;font-size:16px;direction:ltr}
+    .input .btn{border:none;background:transparent;color:var(--muted);padding:0 10px;cursor:pointer}
+    .input:focus-within{box-shadow:0 0 0 3px rgba(56,189,248,.25);border-color:var(--ring)}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .hint{font-size:12px;color:var(--muted)}
+    .pill{border:1px dashed rgba(148,163,184,.35);padding:4px 10px;border-radius:999px;font-size:12px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    button.primary{background:linear-gradient(135deg,#22d3ee,#38bdf8);color:#053046;font-weight:700;border:none;border-radius:12px;padding:10px 14px;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(148,163,184,.35);color:var(--text);border-radius:12px;padding:10px 14px;cursor:pointer}
+    .err{margin-top:8px;font-size:13px;color:var(--danger);min-height:1.2em}
+    .ok{color:var(--ok)}
+    .footer{opacity:.7;margin-top:18px;font-size:12px;color:var(--muted)}
+    .toggle{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+    .toggle input{accent-color:#22d3ee}
+    .select{appearance:none;background:#0b1220;border:1px solid rgba(148,163,184,.25);color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="title">پنل تبدیل مبنا <span class="tag">Binary ⇄ Decimal ⇄ Hex</span></div>
+    <div class="card" role="region" aria-label="base-converter">
+      <div class="row" style="justify-content:space-between;gap:12px;margin-bottom:10px">
+        <div class="hint">یکی را وارد کنید، بقیه به‌صورت خودکار محاسبه می‌شوند.</div>
+        <label class="toggle"><input type="checkbox" id="grouping"> گروه‌بندی باینری هر 4 بیت</label>
+      </div>
+      <div class="grid">
+        <div class="field">
+          <div class="label">ده‌دهی (Decimal)</div>
+          <div class="input"><input id="dec" placeholder="مثال: 255" inputmode="numeric" autocomplete="off" /><button class="btn" title="کپی" data-copy="#dec">📋</button></div>
+          <div class="hint">فقط ارقام 0–9</div>
+        </div>
+        <div class="field">
+          <div class="label">دو‌دویی (Binary)</div>
+          <div class="input"><input id="bin" placeholder="مثال: 11111111" autocomplete="off" /><button class="btn" title="کپی" data-copy="#bin">📋</button></div>
+          <div class="hint">فقط 0 و 1 (فاصله مجاز است)</div>
+        </div>
+        <div class="field">
+          <div class="label">هگزادسیمال (Hex)</div>
+          <div class="input"><input id="hex" placeholder="مثال: FF" autocomplete="off" /><button class="btn" title="کپی" data-copy="#hex">📋</button></div>
+          <div class="hint">0–9 و A–F</div>
+        </div>
+      </div><div class="actions">
+    <button class="primary" id="clear">پاک کردن</button>
+    <button class="ghost" id="random">عدد تصادفی ۸-بیتی</button>
+    <div class="pill">مبنا: 
+      <select class="select" id="baseSelect" title="انتخاب مبنای ورودی">
+        <option value="auto" selected>تشخیص خودکار</option>
+        <option value="10">ده‌دهی</option>
+        <option value="2">دو‌دویی</option>
+        <option value="16">هگزادسیمال</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="err" id="err" aria-live="polite"></div>
+  <div class="footer">نکته: هگز به‌صورت خودکار حروف بزرگ می‌شود. برای باینری می‌توانید فاصله بگذارید (مثلاً 1111 0000).</div>
+</div>
+
+  </div>  <script>
+    const $ = (s)=>document.querySelector(s);
+    const inputs = { dec: $('#dec'), bin: $('#bin'), hex: $('#hex') };
+    const err = $('#err');
+    const grouping = $('#grouping');
+    const baseSelect = $('#baseSelect');
+
+    const REG = {
+      dec: /^[-+]?\d+$/,
+      bin: /^[01\s]+$/i,
+      hex: /^[\da-f]+$/i
+    };
+
+    function normalizeBin(v){ return v.replace(/\s+/g,''); }
+    function groupBin(v){
+      const s = normalizeBin(v);
+      if(!s) return '';
+      return s.replace(/(.{4})/g,'$1 ').trim();
+    }
+
+    function setValues({d=null,b=null,h=null}, skip){
+      // skip: which field initiated to avoid feedback loop
+      if(d!==null && skip!=='dec') inputs.dec.value = String(d);
+      if(b!==null && skip!=='bin') inputs.bin.value = grouping.checked ? groupBin(String(b)) : String(b);
+      if(h!==null && skip!=='hex') inputs.hex.value = String(h).toUpperCase();
+    }
+
+    function showError(msg){ err.textContent = msg || ''; }
+
+    function convertFromDec(value){
+      const n = BigInt(value);
+      const isNeg = n < 0n;
+      const abs = isNeg ? -n : n;
+      const b = abs.toString(2);
+      const h = abs.toString(16).toUpperCase();
+      setValues({b: (isNeg?'-':'') + b, h: (isNeg?'-':'') + h});
+    }
+
+    function convertFromBin(value){
+      const s = normalizeBin(value);
+      const isNeg = /^-/.test(s);
+      const pure = s.replace(/^-/, '');
+      const n = BigInt('0b' + (pure||'0')) * (isNeg?-1n:1n);
+      setValues({d: n.toString(10), h: (n<0n?'-':'') + (n<0n?-n:n).toString(16).toUpperCase()});
+    }
+
+    function convertFromHex(value){
+      const s = value.trim();
+      const isNeg = /^-/.test(s);
+      const pure = s.replace(/^-/, '');
+      const n = BigInt('0x' + (pure||'0')) * (isNeg?-1n:1n);
+      setValues({d: n.toString(10), b: (n<0n?'-':'') + (n<0n?-n:n).toString(2)});
+    }
+
+    function detectBase(v){
+      if(baseSelect.value !== 'auto') return Number(baseSelect.value);
+      const t = v.trim();
+      if(!t) return 10;
+      if(REG.bin.test(t)) return 2;
+      if(/^[-+]?\d+$/.test(t)) return 10;
+      if(/^[\da-f-]+$/i.test(t)) return 16;
+      return 10;
+    }
+
+    function handleInput(which){
+      showError('');
+      const v = inputs[which].value.trim();
+      if(!v){ setValues({d:'',b:'',h:''}); return; }
+
+      try{
+        switch(which){
+          case 'dec':
+            if(!REG.dec.test(v)) return showError('ورودی ده‌دهی نامعتبر است.');
+            convertFromDec(v);
+            break;
+          case 'bin':
+            if(!REG.bin.test(v)) return showError('ورودی دو‌دویی فقط باید شامل 0 و 1 باشد.');
+            convertFromBin(v);
+            break;
+          case 'hex':
+            if(!REG.hex.test(v.replace(/^-/,''))) return showError('ورودی هگزادسیمال نامعتبر است.');
+            convertFromHex(v);
+            break;
+        }
+      }catch(e){
+        console.error(e);
+        showError('عدد خیلی بزرگ یا قالب نامعتبر.');
+      }
+    }
+
+    inputs.dec.addEventListener('input', ()=> handleInput('dec'));
+    inputs.bin.addEventListener('input', ()=> handleInput('bin'));
+    inputs.hex.addEventListener('input', ()=> handleInput('hex'));
+    grouping.addEventListener('change', ()=> setValues({b: normalizeBin(inputs.bin.value)}, 'bin'));
+    baseSelect.addEventListener('change', ()=> {
+      // اگر کاربر مبنا را دستی انتخاب کند، ورودی فعال را اعمال کنیم
+      const active = document.activeElement;
+      if(active === inputs.dec) handleInput('dec');
+      else if(active === inputs.bin) handleInput('bin');
+      else if(active === inputs.hex) handleInput('hex');
+    });
+
+    document.querySelectorAll('[data-copy]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const sel = btn.getAttribute('data-copy');
+        const el = document.querySelector(sel);
+        try{ await navigator.clipboard.writeText(el.value); showError('کپی شد. ✔'); err.classList.add('ok'); setTimeout(()=>{showError(''); err.classList.remove('ok')},1200); }
+        catch{ showError('اجازهٔ کپی در کلیپ‌بورد داده نشد.'); }
+      });
+    });
+
+    $('#clear').addEventListener('click', ()=>{ setValues({d:'',b:'',h:''}); showError(''); inputs.dec.focus(); });
+    $('#random').addEventListener('click', ()=>{
+      const n = Math.floor(Math.random()*256); // 0..255
+      setValues({d:n, b:n.toString(2), h:n.toString(16).toUpperCase()});
+    });
+
+    // تشخیص خودکار: اجازه وارد کردن در یک فیلد دلخواه و تبدیل به بقیه
+    ['dec','bin','hex'].forEach(id=>{
+      inputs[id].addEventListener('paste', ()=> setTimeout(()=>handleSmart(id), 0));
+      inputs[id].addEventListener('blur', ()=> handleSmart(id));
+    });
+
+    function handleSmart(which){
+      const v = inputs[which].value.trim();
+      if(!v) return;
+      const base = detectBase(v);
+      if(baseSelect.value==='auto'){
+        if(base===2 && which!=='bin'){ inputs.bin.value = v; handleInput('bin'); }
+        else if(base===16 && which!=='hex'){ inputs.hex.value = v; handleInput('hex'); }
+        else if(base===10 && which!=='dec'){ inputs.dec.value = v; handleInput('dec'); }
+      }
+    }
+
+    // راهنمایی کوچک برای کاربران موبایل: انتخاب محتوا با دوبار ضربه
+    Object.values(inputs).forEach(el=>{
+      el.addEventListener('dblclick', ()=>{ el.select(); });
+    });
+  </script></body>
+</html>
